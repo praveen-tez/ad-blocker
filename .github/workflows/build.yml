@@ -10,6 +10,7 @@ on:
 jobs:
   build-android:
     name: Build Android APK
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -52,7 +53,7 @@ jobs:
 
   build-ios:
     name: Build iOS App (No Local Xcode Needed)
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -84,6 +85,7 @@ jobs:
 
   build-macos:
     name: Build macOS App (No Local Xcode Needed)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     steps:
       - name: Checkout repository
