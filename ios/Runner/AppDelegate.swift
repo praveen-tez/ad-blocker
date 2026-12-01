@@ -3,7 +3,7 @@ import UIKit
 import NetworkExtension
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private let methodChannelName = "com.clearwave/engine"
   private let eventChannelName = "com.clearwave/events"
   private var eventSink: FlutterEventSink?
@@ -12,15 +12,22 @@ import NetworkExtension
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    let controller: FlutterViewController = window?.rootViewController as! FlutterViewController
+    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
 
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    setupPlatformChannels(messenger: engineBridge.applicationRegistrar.messenger())
+  }
+
+  private func setupPlatformChannels(messenger: FlutterBinaryMessenger) {
     let methodChannel = FlutterMethodChannel(
       name: methodChannelName,
-      binaryMessenger: controller.binaryMessenger
+      binaryMessenger: messenger
     )
     let eventChannel = FlutterEventChannel(
       name: eventChannelName,
-      binaryMessenger: controller.binaryMessenger
+      binaryMessenger: messenger
     )
 
     methodChannel.setMethodCallHandler({ [weak self] (call: FlutterMethodCall, result: @escaping FlutterResult) in
@@ -33,7 +40,6 @@ import NetworkExtension
       case "getStatus":
         self.getDnsStatus(result: result)
       case "syncRules":
-        // Rule sets on iOS are applied via local SQLite evaluation & Safari content rules
         result(true)
       case "setUpstreamDns":
         if let args = call.arguments as? [String: Any],
@@ -55,9 +61,6 @@ import NetworkExtension
     })
 
     eventChannel.setStreamHandler(self)
-
-    GeneratedPluginRegistrant.register(with: self)
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
   private func enableDnsSettings(result: @escaping FlutterResult) {

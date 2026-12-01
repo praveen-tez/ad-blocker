@@ -1,4 +1,4 @@
-name: Build CLEARWAVE (Android APK & iOS)
+name: Build CLEARWAVE (Android, iOS & macOS)
 
 on:
   push:
@@ -81,4 +81,31 @@ jobs:
           path: |
             build/ios/iphoneos/
             build/ios/iphonesimulator/
+
+  build-macos:
+    name: Build macOS App (No Local Xcode Needed)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build macOS Release App
+        run: flutter build macos --release
+
+      - name: Upload macOS App Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: clearwave-macos-app
+          if-no-files-found: warn
+          path: build/macos/Build/Products/Release/clearwave.app
 
