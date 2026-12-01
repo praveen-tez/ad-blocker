@@ -76,7 +76,6 @@ import NetworkExtension
         dohSettings.serverURL = URL(string: "https://dns.quad9.net/dns-query")
         manager.dnsSettings = dohSettings
         manager.localizedDescription = "CLEARWAVE Encrypted DNS Filter"
-        manager.isEnabled = true
 
         manager.saveToPreferences { saveError in
           if let saveError = saveError {
@@ -99,10 +98,9 @@ import NetworkExtension
           result(FlutterError(code: "LOAD_ERROR", message: loadError.localizedDescription, details: nil))
           return
         }
-        manager.isEnabled = false
-        manager.saveToPreferences { saveError in
-          if let saveError = saveError {
-            result(FlutterError(code: "SAVE_ERROR", message: saveError.localizedDescription, details: nil))
+        manager.removeFromPreferences { removeError in
+          if let removeError = removeError {
+            result(FlutterError(code: "SAVE_ERROR", message: removeError.localizedDescription, details: nil))
           } else {
             result(true)
           }
